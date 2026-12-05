@@ -7,6 +7,7 @@ export interface TimerConfig {
   teamId: string;
   activeStatuses: string[];
   inactivityThresholdMs: number;
+  countFileChangesAsActivity: boolean;
   autoSaveIntervalMs: number;
   entryPolicy: EntryPolicy;
   askDescriptionOnFinish: boolean;
@@ -34,13 +35,14 @@ export function readConfig(): TimerConfig {
     const value = config.get<unknown>(key, fallback);
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : fallback;
   };
-  const inactivityThresholdSeconds = num('inactivityThresholdSeconds', 120, 30);
+  const inactivityThresholdSeconds = num('inactivityThresholdSeconds', 900, 30);
   const roundingMode = config.get<RoundingMode>('roundingMode', 'nearest');
 
   return {
     teamId: config.get<string>('teamId', '').trim(),
     activeStatuses: strings('activeStatuses', ['in progress', 'doing', 'in dev']),
     inactivityThresholdMs: secondsToMs(inactivityThresholdSeconds),
+    countFileChangesAsActivity: config.get<boolean>('countFileChangesAsActivity', true),
     autoSaveIntervalMs: secondsToMs(num('autoSaveIntervalSeconds', 60, 10)),
     entryPolicy: {
       minimumEntrySeconds: num('minimumEntrySeconds', 60, 0),

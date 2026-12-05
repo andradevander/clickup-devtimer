@@ -27,6 +27,7 @@
   "config.teamId": "ID do Workspace (team) do ClickUp usado para listar tasks e registrar tempo. Preenchido no setup.",
   "config.activeStatuses": "Status de task considerados \"em andamento\" (sem diferenciar maiúsculas). Essas tasks aparecem primeiro.",
   "config.inactivityThresholdSeconds": "Segundos sem atividade até o timer pausar automaticamente. O tempo ocioso não é contado.",
+  "config.countFileChangesAsActivity": "Conta como atividade arquivos criados, alterados ou removidos no workspace, mesmo com o VS Code sem foco, para o timer continuar rodando enquanto um agente de IA (como o Claude Code) trabalha para você. Saída de build, dependências, caches e logs são ignorados.",
   "config.autoSaveIntervalSeconds": "Intervalo em segundos para gravar periodicamente o estado do timer em disco.",
   "config.minimumEntrySeconds": "Sessões mais curtas que este valor (em segundos) são descartadas em vez de sincronizadas.",
   "config.roundingMinutes": "Arredonda o total da sessão para um múltiplo desta quantidade de minutos. 0 desliga o arredondamento.",

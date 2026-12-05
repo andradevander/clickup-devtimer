@@ -155,9 +155,12 @@ export class Controller implements vscode.Disposable {
     this.auth = (await this.tokens.get()) ? 'unknown' : 'missing';
 
     this.disposables.push(
-      new ActivityWatcher((at) => {
-        this.onLocalActivity(at);
-      }),
+      new ActivityWatcher(
+        (at) => {
+          this.onLocalActivity(at);
+        },
+        () => readConfig().countFileChangesAsActivity,
+      ),
       this.stateManager.onDidChange(() => {
         this.render();
       }),

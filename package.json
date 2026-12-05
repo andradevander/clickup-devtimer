@@ -194,9 +194,14 @@
         },
         "clickupDevTimer.inactivityThresholdSeconds": {
           "type": "number",
-          "default": 120,
+          "default": 900,
           "minimum": 30,
           "description": "%config.inactivityThresholdSeconds%"
+        },
+        "clickupDevTimer.countFileChangesAsActivity": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.countFileChangesAsActivity%"
         },
         "clickupDevTimer.autoSaveIntervalSeconds": {
           "type": "number",

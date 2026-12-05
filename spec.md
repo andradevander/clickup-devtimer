@@ -100,13 +100,14 @@ Mantém `lastActivityTime` e o publica para o `WindowCoordinator`, já que a ati
 | Notebooks | `window.onDidChangeNotebookEditorSelection` | Janela focada. |
 | Terminal | `window.onDidOpenTerminal`, `window.onDidChangeActiveTerminal`, `window.onDidStartTerminalShellExecution`, `window.onDidChangeTerminalState` | Janela focada. A shell execution só conta se o terminal for o ativo. |
 | Debug | `debug.onDidStartDebugSession`, `debug.onDidChangeActiveStackItem` (step/breakpoint hit), `debug.onDidChangeBreakpoints` | Janela focada. |
+| Arquivos do workspace | `workspace.createFileSystemWatcher('**/*')` (criar, alterar, remover) | **Não exige foco.** Controlado por `countFileChangesAsActivity` (padrão `true`). Existe para o timer não pausar enquanto um agente de IA (Claude Code etc.) trabalha e o dev só acompanha. Ignora pastas geradas (`.git`, `node_modules`, `dist`, `out`, `build`, `target`, `coverage`, caches, `logs`, `tmp`...) e arquivos `.log`, `.lock`, `.tmp`, swap e backups, para que watch builds e dev servers não mantenham o timer rodando. |
 
 **Sinais que NÃO contam (decisão explícita):**
 * `window.onDidChangeWindowState` (foco/desfoco da janela), porque dá falso positivo.
 * `onDidOpenTextDocument` / `onDidCloseTextDocument`, porque são disparados por extensões e pelo Git sem ação do usuário.
-* Tasks em background, file watchers e mudanças vindas de processos externos.
+* Tasks em background e saída de terminal. Mudanças em arquivos do workspace feitas por processos externos só contam pela regra "Arquivos do workspace" acima.
 
-**Detecção:** um timer a cada 10s calcula `now - lastActivityGlobal`, onde `lastActivityGlobal` é o máximo entre todas as janelas. Se o valor passar de `inactivityThresholdSeconds` (padrão 120s), o `StateManager` é notificado.
+**Detecção:** um timer a cada 10s calcula `now - lastActivityGlobal`, onde `lastActivityGlobal` é o máximo entre todas as janelas. Se o valor passar de `inactivityThresholdSeconds` (padrão 900s), o `StateManager` é notificado.
 
 Para não gravar no disco a cada tecla, o watcher grava no máximo uma vez a cada 5s.
 
@@ -383,7 +384,8 @@ O token **nunca** é gravado nesses arquivos. Ele fica só em `context.secrets`.
 | --- | --- | --- | --- |
 | `clickupDevTimer.teamId` | string | `""` | Workspace do ClickUp. Preenchido no setup. |
 | `clickupDevTimer.activeStatuses` | string[] | `["in progress", "doing", "in dev"]` | Status considerados "em andamento" (comparação case-insensitive). |
-| `clickupDevTimer.inactivityThresholdSeconds` | number | `120` | Segundos sem atividade até a pausa automática (mín. 30). |
+| `clickupDevTimer.inactivityThresholdSeconds` | number | `900` | Segundos sem atividade até a pausa automática (mín. 30). |
+| `clickupDevTimer.countFileChangesAsActivity` | boolean | `true` | Conta arquivos criados/alterados/removidos no workspace como atividade, mesmo sem foco (ex.: agente de IA trabalhando). Ignora build, dependências, caches e logs. |
 | `clickupDevTimer.autoSaveIntervalSeconds` | number | `60` | Intervalo de gravação periódica do estado. |
 | `clickupDevTimer.minimumEntrySeconds` | number | `60` | Duração mínima de uma sessão para sincronizar. |
 | `clickupDevTimer.roundingMinutes` | number | `5` | Arredondamento do total da sessão (0 = desligado). |
@@ -594,7 +596,8 @@ Para integrar o **ClickUp DevTimer** ao seu ambiente, você precisa de um token 
       "properties": {
         "clickupDevTimer.teamId": { "type": "string", "default": "", "description": "%config.teamId%" },
         "clickupDevTimer.activeStatuses": { "type": "array", "items": { "type": "string" }, "default": ["in progress", "doing", "in dev"], "description": "%config.activeStatuses%" },
-        "clickupDevTimer.inactivityThresholdSeconds": { "type": "number", "default": 120, "minimum": 30, "description": "%config.inactivityThresholdSeconds%" },
+        "clickupDevTimer.inactivityThresholdSeconds": { "type": "number", "default": 900, "minimum": 30, "description": "%config.inactivityThresholdSeconds%" },
+        "clickupDevTimer.countFileChangesAsActivity": { "type": "boolean", "default": true, "description": "%config.countFileChangesAsActivity%" },
         "clickupDevTimer.autoSaveIntervalSeconds": { "type": "number", "default": 60, "minimum": 10, "description": "%config.autoSaveIntervalSeconds%" },
         "clickupDevTimer.minimumEntrySeconds": { "type": "number", "default": 60, "minimum": 0, "description": "%config.minimumEntrySeconds%" },
         "clickupDevTimer.roundingMinutes": { "type": "number", "default": 5, "minimum": 0, "description": "%config.roundingMinutes%" },

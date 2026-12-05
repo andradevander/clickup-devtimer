@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **AI agents keep the timer running.** Files created, changed or deleted in the workspace now count as activity, even when VS Code is not focused, so the timer no longer pauses while Claude Code or another agent works and you just watch. Build output, dependencies, caches and logs are ignored. Turn it off with `clickupDevTimer.countFileChangesAsActivity`.
+
+### Changed
+
+- The default idle threshold (`clickupDevTimer.inactivityThresholdSeconds`) is now 15 minutes instead of 2. Idle time is still discounted from your last activity, so a longer threshold only stops short pauses from splitting your work.
+
 ## [0.2.0] - 2026-10-30
 
 ### Added

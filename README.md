@@ -59,16 +59,17 @@ All commands are available from the Command Palette under **ClickUp DevTimer**, 
 
 The most useful settings (search for `clickupDevTimer` in the Settings UI for the full list):
 
-| Setting                                      | Default                            | Description                                         |
-| -------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
-| `clickupDevTimer.inactivityThresholdSeconds` | `120`                              | Seconds without activity before the timer pauses    |
-| `clickupDevTimer.roundingMinutes`            | `5`                                | Round entries to this many minutes (`0` disables)   |
-| `clickupDevTimer.roundingMode`               | `nearest`                          | `nearest`, `up` or `down`                           |
-| `clickupDevTimer.minimumEntrySeconds`        | `60`                               | Shorter sessions are not logged                     |
-| `clickupDevTimer.askDescriptionOnFinish`     | `true`                             | Ask for a description when logging time             |
-| `clickupDevTimer.activeStatuses`             | `["in progress","doing","in dev"]` | Statuses treated as "in progress"                   |
-| `clickupDevTimer.branchDetection.patterns`   | `["CU-([a-z0-9]+)", …]`            | Regexes that extract a task ID from the branch name |
-| `clickupDevTimer.weeklySummary`              | `true`                             | Show a short summary of last week's logged time     |
+| Setting                                      | Default                            | Description                                                           |
+| -------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| `clickupDevTimer.inactivityThresholdSeconds` | `900`                              | Seconds without activity before the timer pauses                      |
+| `clickupDevTimer.countFileChangesAsActivity` | `true`                             | Count file changes in the workspace (e.g. by an AI agent) as activity |
+| `clickupDevTimer.roundingMinutes`            | `5`                                | Round entries to this many minutes (`0` disables)                     |
+| `clickupDevTimer.roundingMode`               | `nearest`                          | `nearest`, `up` or `down`                                             |
+| `clickupDevTimer.minimumEntrySeconds`        | `60`                               | Shorter sessions are not logged                                       |
+| `clickupDevTimer.askDescriptionOnFinish`     | `true`                             | Ask for a description when logging time                               |
+| `clickupDevTimer.activeStatuses`             | `["in progress","doing","in dev"]` | Statuses treated as "in progress"                                     |
+| `clickupDevTimer.branchDetection.patterns`   | `["CU-([a-z0-9]+)", …]`            | Regexes that extract a task ID from the branch name                   |
+| `clickupDevTimer.weeklySummary`              | `true`                             | Show a short summary of last week's logged time                       |
 
 ## FAQ
 
