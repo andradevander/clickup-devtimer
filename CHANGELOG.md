@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - **AI agents keep the timer running.** Files created, changed or deleted in the workspace now count as activity, even when VS Code is not focused, so the timer no longer pauses while Claude Code or another agent works and you just watch. Build output, dependencies, caches and logs are ignored. Turn it off with `clickupDevTimer.countFileChangesAsActivity`.
@@ -65,7 +67,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Configurable rounding, minimum entry length, descriptions and status-change suggestions.
 - English and Português (Brasil) translations.
 
-[Unreleased]: https://github.com/andradevander/clickup-devtimer/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/andradevander/clickup-devtimer/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/andradevander/clickup-devtimer/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andradevander/clickup-devtimer/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/andradevander/clickup-devtimer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/andradevander/clickup-devtimer/releases/tag/v0.1.0
