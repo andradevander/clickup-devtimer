@@ -3,6 +3,7 @@ import {
   isIgnoredScheme,
   isUserDocumentChange,
   isUserSelectionChange,
+  isWorkspaceFileActivity,
 } from '../../../src/core/activityFilter';
 
 describe('isIgnoredScheme', () => {
@@ -45,5 +46,33 @@ describe('isUserSelectionChange', () => {
   it('ignores selections made through the API or in an unfocused window', () => {
     expect(isUserSelectionChange({ windowFocused: true, kind: undefined })).toBe(false);
     expect(isUserSelectionChange({ windowFocused: false, kind: 1 })).toBe(false);
+  });
+});
+
+describe('isWorkspaceFileActivity', () => {
+  it.each(['src/index.ts', 'README.md', 'package.json', 'src\\core\\timer.ts', '.github/workflows/ci.yml'])(
+    'counts %s',
+    (path) => {
+      expect(isWorkspaceFileActivity(path)).toBe(true);
+    },
+  );
+
+  it.each([
+    '.git/index',
+    'node_modules/pkg/index.js',
+    'packages/app/node_modules/pkg/index.js',
+    'dist/extension.js',
+    'out\\test.js',
+    'coverage/lcov.info',
+    'Target/debug/app',
+    'logs/today.txt',
+    'server.log',
+    'yarn.lock',
+    'notes.md~',
+    '.DS_Store',
+    'dist',
+    '',
+  ])('ignores %s', (path) => {
+    expect(isWorkspaceFileActivity(path)).toBe(false);
   });
 });
