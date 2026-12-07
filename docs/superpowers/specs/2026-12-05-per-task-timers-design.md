@@ -11,6 +11,7 @@ O dev quer tocar frentes em paralelo, tipicamente com agentes de IA: o Claude tr
 ## 2. Objetivos, não-objetivos e anti-objetivos
 
 **Objetivos**
+
 - **Uma sessão por tarefa**, identificada pelo ID da tarefa no ClickUp. Pode haver várias sessões ao mesmo tempo.
 - Cada janela está associada a **no máximo uma tarefa** ("tarefa da janela").
 - Duas janelas na mesma tarefa alimentam a **mesma** sessão. O tempo é contado uma vez, pela atividade de qualquer uma delas, como hoje.
@@ -19,11 +20,13 @@ O dev quer tocar frentes em paralelo, tipicamente com agentes de IA: o Claude tr
 - Recarregar uma janela mantém a tarefa dela.
 
 **Não-objetivos**
+
 - Dividir ou ratear o tempo entre tarefas simultâneas.
 - Oferecer o comportamento antigo (um timer para todas as janelas) como configuração. Hoje isso não é uma configuração, é só o comportamento da extensão; decidido: não será criada.
 - Sincronizar sessões entre máquinas.
 
 **Anti-objetivos (seria falha mesmo funcionando)**
+
 - Perder tempo já contado de qualquer sessão na migração ou num crash.
 - Sessões esquecidas acumulando tempo: uma sessão sem janela ativa **tem** que pausar por inatividade, cortada na última atividade.
 - Duplicar envio ao ClickUp. A fila e a proteção por `sessionId` continuam valendo para cada sessão.
@@ -39,11 +42,11 @@ O dev quer tocar frentes em paralelo, tipicamente com agentes de IA: o Claude tr
 
 ## 4. Abordagens consideradas
 
-| | Abordagem | Trade-off | Decisão |
-|---|---|---|---|
-| **A** | Várias sessões no mesmo `state.json` (`sessions` indexado por task ID), uma janela dona roda inatividade e autosave de todas | Reaproveita gravação atômica, lock, recuperação e testes. Precisa migrar o schema. Todas as janelas gravam no mesmo arquivo, o que já acontece hoje. | **Escolhida pelo usuário** |
-| B | Um arquivo por tarefa (`sessions/<taskId>.json`) | Sem disputa de arquivo entre tarefas, mas listar, limpar, recuperar e validar N arquivos dá mais trabalho, e o ganho é baixo com gravação de atividade a cada ~5 s. | Descartada |
-| C | Cada janela cuida das próprias sessões, sem dona | Trabalho em dobro quando duas janelas estão na mesma tarefa, e sessões órfãs ficam sem ninguém para pausá-las. | Descartada |
+|       | Abordagem                                                                                                                    | Trade-off                                                                                                                                                           | Decisão                    |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **A** | Várias sessões no mesmo `state.json` (`sessions` indexado por task ID), uma janela dona roda inatividade e autosave de todas | Reaproveita gravação atômica, lock, recuperação e testes. Precisa migrar o schema. Todas as janelas gravam no mesmo arquivo, o que já acontece hoje.                | **Escolhida pelo usuário** |
+| B     | Um arquivo por tarefa (`sessions/<taskId>.json`)                                                                             | Sem disputa de arquivo entre tarefas, mas listar, limpar, recuperar e validar N arquivos dá mais trabalho, e o ganho é baixo com gravação de atividade a cada ~5 s. | Descartada                 |
+| C     | Cada janela cuida das próprias sessões, sem dona                                                                             | Trabalho em dobro quando duas janelas estão na mesma tarefa, e sessões órfãs ficam sem ninguém para pausá-las.                                                      | Descartada                 |
 
 A identidade por **ID da tarefa** (e não por janela ou pasta) foi proposta pelo usuário: o ID da janela é aleatório e muda a cada reload, e a mesma tarefa em duas janelas deve somar numa sessão só.
 
@@ -70,7 +73,7 @@ interface PersistedStateV2 {
 }
 ```
 
-- `Session` ganha um campo opcional `recoveredAt?: number`, gravado por `recover()` quando fecha um segmento deixado aberto por crash. Ele é apagado ao retomar, finalizar ou descartar. A chave do mapa é `session.task.id`. *(Decisão de desenho: sem um marcador gravado, só a primeira janela a reabrir saberia que houve crash.)*
+- `Session` ganha um campo opcional `recoveredAt?: number`, gravado por `recover()` quando fecha um segmento deixado aberto por crash. Ele é apagado ao retomar, finalizar ou descartar. A chave do mapa é `session.task.id`. _(Decisão de desenho: sem um marcador gravado, só a primeira janela a reabrir saberia que houve crash.)_
 - **Migração v1 → v2** na leitura (`validation.ts` / `StateManager`): `session: null` vira `sessions: {}`, e `session: S` vira `sessions: { [S.task.id]: S }`. A gravação é sempre v2.
 - Operações do `StateManager` passam a receber o `taskId` alvo: `start(task)`, `pause(taskId)`, `resume(taskId)`, `finish(taskId, …)`, `discard(taskId)`. `start` de uma tarefa que já tem sessão não falha: retorna a existente e a retoma se estiver pausada. `SessionActiveError` deixa de existir.
 - `switchTask` vira uma composição no controller: finalizar a antiga só se for órfã (decisão 3) e depois iniciar ou entrar na nova.
@@ -126,25 +129,25 @@ Clicar abre o seletor.
 
 **Seletor de tarefa:** no topo, uma seção **"Timers em andamento"** com as sessões existentes (tempo e status). Escolher uma delas faz a janela **entrar** nela, sem pergunta. Depois vêm as tarefas recentes e a lista do ClickUp, como hoje.
 
-**Menu de controle:** novo item **"Outros timers…"** quando existem outras sessões. Para cada uma: *Entrar nesta janela*, *Finalizar*, *Descartar*. Finalizar uma sessão de outra janela pede a descrição normalmente.
+**Menu de controle:** novo item **"Outros timers…"** quando existem outras sessões. Para cada uma: _Entrar nesta janela_, _Finalizar_, _Descartar_. Finalizar uma sessão de outra janela pede a descrição normalmente.
 
 **Total de hoje (tooltip):** soma o finalizado de hoje mais todas as sessões em andamento. Pode passar do tempo real quando há tarefas em paralelo, o que é coerente com a contagem independente.
 
 ### 6.6 Fluxos
 
-| Situação | Resultado |
-|---|---|
-| Janela sem tarefa escolhe A, sem sessão A | Cria a sessão A, e a janela passa a estar em A |
-| Janela sem tarefa escolhe A, com sessão A existente | Entra em A (retoma se pausada) |
-| Janela em A escolhe B, outra janela viva também em A | A continua, e a janela entra em B (cria ou entra) |
-| Janela em A escolhe B, nenhuma outra janela em A | Finaliza A (descrição e fila), depois entra em B |
-| Pausar, retomar ou finalizar em qualquer janela de A | Afeta a sessão A para todas as janelas nela |
-| Fechar a janela de A, sem outra em A | A pausa por inatividade, cortada na última atividade |
-| Reabrir o workspace que estava em A | A janela volta para A. Se A está pausada por inatividade, retoma automaticamente com atividade, como hoje |
-| Detecção de branch sugere a tarefa C | Mesmo fluxo de "escolher C" nesta janela |
-| Crash de todas as janelas | `recover()` fecha os segmentos abertos de todas as sessões. Cada janela, ao reabrir, faz a pergunta de recuperação da **sua** tarefa. Órfãs ficam pausadas na lista |
+| Situação                                             | Resultado                                                                                                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Janela sem tarefa escolhe A, sem sessão A            | Cria a sessão A, e a janela passa a estar em A                                                                                                                      |
+| Janela sem tarefa escolhe A, com sessão A existente  | Entra em A (retoma se pausada)                                                                                                                                      |
+| Janela em A escolhe B, outra janela viva também em A | A continua, e a janela entra em B (cria ou entra)                                                                                                                   |
+| Janela em A escolhe B, nenhuma outra janela em A     | Finaliza A (descrição e fila), depois entra em B                                                                                                                    |
+| Pausar, retomar ou finalizar em qualquer janela de A | Afeta a sessão A para todas as janelas nela                                                                                                                         |
+| Fechar a janela de A, sem outra em A                 | A pausa por inatividade, cortada na última atividade                                                                                                                |
+| Reabrir o workspace que estava em A                  | A janela volta para A. Se A está pausada por inatividade, retoma automaticamente com atividade, como hoje                                                           |
+| Detecção de branch sugere a tarefa C                 | Mesmo fluxo de "escolher C" nesta janela                                                                                                                            |
+| Crash de todas as janelas                            | `recover()` fecha os segmentos abertos de todas as sessões. Cada janela, ao reabrir, faz a pergunta de recuperação da **sua** tarefa. Órfãs ficam pausadas na lista |
 
-"Outra janela viva em A" = existe entrada em `activity.json` de outro `windowId` com `taskId === A` e `seenAt` nos últimos 30 s (o mesmo `staleAfterMs` do lock). Ou seja, **a janela está aberta**, mesmo que quieta: um agente esperando ou o dev lendo não fazem A ser finalizada. Janelas fechadas limpam a própria entrada no `shutdown()`. Janelas que travaram expiram pelo `seenAt`. *(Decisão de desenho: finalizar é irreversível, então só acontece quando ninguém mais está em A.)*
+"Outra janela viva em A" = existe entrada em `activity.json` de outro `windowId` com `taskId === A` e `seenAt` nos últimos 30 s (o mesmo `staleAfterMs` do lock). Ou seja, **a janela está aberta**, mesmo que quieta: um agente esperando ou o dev lendo não fazem A ser finalizada. Janelas fechadas limpam a própria entrada no `shutdown()`. Janelas que travaram expiram pelo `seenAt`. _(Decisão de desenho: finalizar é irreversível, então só acontece quando ninguém mais está em A.)_
 
 ## 7. Compatibilidade
 
