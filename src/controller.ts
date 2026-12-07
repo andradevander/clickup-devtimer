@@ -81,7 +81,8 @@ export class Controller implements vscode.Disposable {
   private readonly stateManager: StateManager;
   private readonly git = new GitIntegration();
   private readonly statusBar = new StatusBar();
-  private readonly disposables: vscode.Disposable[] = [];
+  /** Structural, not `vscode.Disposable[]`: our own services only match that class by shape. */
+  private readonly disposables: { dispose(): unknown }[] = [];
 
   private auth: AuthState = 'unknown';
   private pending = 0;
